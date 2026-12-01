@@ -17,6 +17,17 @@ SHA256_IMAGE_RE = re.compile(r"@sha256:[0-9a-f]{64}$", re.IGNORECASE)
 # Bearer realm="...",service="...",scope="..." -> {"realm": ..., ...}
 WWW_AUTH_PARAM_RE = re.compile(r'(\w+)\s*=\s*"([^"]*)"')
 
+# Some registries (e.g. CNB) 404 when Accept omits the image's actual
+# manifest media type, so advertise both Docker and OCI formats.
+_MANIFEST_ACCEPT = ", ".join(
+    [
+        "application/vnd.docker.distribution.manifest.v2+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.manifest.v1+json",
+        "application/vnd.oci.image.index.v1+json",
+    ]
+)
+
 
 @dataclass
 class ImageRef:
@@ -181,7 +192,7 @@ def get_remote_digest(
         creds_found=bool(creds),
     )
 
-    headers: dict[str, str] = {"Accept": "application/vnd.docker.distribution.manifest.v2+json"}
+    headers: dict[str, str] = {"Accept": _MANIFEST_ACCEPT}
     manifest_url = f"{base}/v2/{ref.repo}/manifests/{ref.tag}"
 
     with requests.Session() as session:

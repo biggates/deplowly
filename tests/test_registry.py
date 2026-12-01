@@ -147,6 +147,18 @@ async def test_get_remote_digest_bearer_flow(fake_session: None) -> None:
     assert retry_headers["Authorization"] == "Bearer t0ken"
 
 
+async def test_manifest_accept_advertises_oci(fake_session: None) -> None:
+    img = "docker.cnb.cool/xinxiangsui/go-projects/docker/go27:latest"
+    auths = {"docker.cnb.cool": {"username": "u", "password": "p"}}
+
+    assert await asyncio.to_thread(get_remote_digest, img, auths) == "sha256:deadbeef"
+
+    accept = calls[0][2]["Accept"]
+    assert "application/vnd.docker.distribution.manifest.v2+json" in accept
+    assert "application/vnd.oci.image.manifest.v1+json" in accept
+    assert "application/vnd.oci.image.index.v1+json" in accept
+
+
 async def test_get_remote_digest_insufficient_scope(fake_session: None) -> None:
     global second_status
     second_status = 401
