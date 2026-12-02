@@ -1,6 +1,6 @@
 [project]
 name = "deplowly"
-version = "0.1.0"
+version = "0.1.1"
 description = "In-cluster Kubernetes Deployment image-watchdog that auto rollout-restarts on registry digest change."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
